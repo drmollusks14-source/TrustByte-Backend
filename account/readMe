@@ -1,0 +1,758 @@
+Here are the complete request/response specifications for all views in the accounts app:
+
+---
+
+## AUTHENTICATION VIEWS
+
+### 1. Register User
+**Endpoint:** `POST /api/accounts/auth/register/`
+
+**Request:**
+```json
+{
+    "username": "johndoe",
+    "email": "john@example.com",
+    "phone_number": "+1234567890",
+    "password": "SecurePass123",
+    "password_confirm": "SecurePass123",
+    "first_name": "John",
+    "last_name": "Doe",
+    "role": "CUSTOMER"  // Options: CUSTOMER, AGENT, SUB_AGENT
+}
+```
+
+**Response (201 Created):**
+```json
+{
+    "status": "success",
+    "message": "User registered successfully.",
+    "data": {
+        "user": {
+            "id": "550e8400-e29b-41d4-a716-446655440000",
+            "username": "johndoe",
+            "email": "john@example.com",
+            "phone_number": "+1234567890",
+            "first_name": "John",
+            "last_name": "Doe",
+            "role": "CUSTOMER",
+            "is_active": true,
+            "date_joined": "2026-07-09T10:30:00Z"
+        },
+        "tokens": {
+            "refresh": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+            "access": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+        }
+    }
+}
+```
+
+**Error Response (400 Bad Request):**
+```json
+{
+    "status": "error",
+    "message": "Validation failed.",
+    "errors": {
+        "email": ["Email already exists."],
+        "password_confirm": ["Passwords don't match."]
+    }
+}
+```
+
+---
+
+### 2. Login User
+**Endpoint:** `POST /api/accounts/auth/login/`
+
+**Request (any one identifier + password):**
+```json
+{
+    "username": "johndoe",          // OR
+    "email": "john@example.com",    // OR
+    "phone_number": "+1234567890",  // OR
+    "password": "SecurePass123"
+}
+```
+
+**Response (200 OK):**
+```json
+{
+    "status": "success",
+    "message": "Login successful.",
+    "data": {
+        "user": {
+            "id": "550e8400-e29b-41d4-a716-446655440000",
+            "username": "johndoe",
+            "email": "john@example.com",
+            "phone_number": "+1234567890",
+            "first_name": "John",
+            "last_name": "Doe",
+            "role": "CUSTOMER",
+            "is_active": true,
+            "date_joined": "2026-07-09T10:30:00Z"
+        },
+        "tokens": {
+            "refresh": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+            "access": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+        }
+    }
+}
+```
+
+**Error Response (400 Bad Request):**
+```json
+{
+    "status": "error",
+    "message": "Login failed.",
+    "errors": {
+        "non_field_errors": ["Invalid credentials."]
+    }
+}
+```
+
+---
+
+### 3. Logout User
+**Endpoint:** `POST /api/accounts/auth/logout/`
+
+**Headers:** `Authorization: Bearer <access_token>`
+
+**Request:**
+```json
+{
+    "refresh": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+}
+```
+
+**Response (200 OK):**
+```json
+{
+    "status": "success",
+    "message": "Logged out successfully."
+}
+```
+
+**Error Response (400 Bad Request):**
+```json
+{
+    "status": "error",
+    "message": "Refresh token is required."
+}
+```
+
+---
+
+### 4. Refresh Token
+**Endpoint:** `POST /api/accounts/auth/refresh/`
+
+**Request:**
+```json
+{
+    "refresh": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+}
+```
+
+**Response (200 OK):**
+```json
+{
+    "status": "success",
+    "data": {
+        "access": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+    }
+}
+```
+
+---
+
+## USER VIEWS
+
+### 5. Get Current User
+**Endpoint:** `GET /api/accounts/user/me/`
+
+**Headers:** `Authorization: Bearer <access_token>`
+
+**Response (200 OK):**
+```json
+{
+    "status": "success",
+    "data": {
+        "id": "550e8400-e29b-41d4-a716-446655440000",
+        "username": "johndoe",
+        "email": "john@example.com",
+        "phone_number": "+1234567890",
+        "first_name": "John",
+        "last_name": "Doe",
+        "role": "AGENT",
+        "is_active": true,
+        "date_joined": "2026-07-09T10:30:00Z",
+        "last_login": "2026-07-09T15:20:00Z",
+        "wallet": {
+            "id": "660e8400-e29b-41d4-a716-446655440001",
+            "user_id": "550e8400-e29b-41d4-a716-446655440000",
+            "username": "johndoe",
+            "balance": "150.00",
+            "created_at": "2026-07-09T10:30:00Z",
+            "updated_at": "2026-07-09T15:20:00Z"
+        },
+        "agent_profile": {
+            "id": "770e8400-e29b-41d4-a716-446655440002",
+            "user_id": "550e8400-e29b-41d4-a716-446655440000",
+            "username": "johndoe",
+            "role": "AGENT",
+            "shop_name": "John's Tech Store",
+            "shop_description": "Selling digital products",
+            "store_url": "johns-tech-store",
+            "parent_agent": null,
+            "parent_agent_name": null,
+            "is_active": true,
+            "created_at": "2026-07-09T10:30:00Z",
+            "updated_at": "2026-07-09T10:30:00Z"
+        }
+    }
+}
+```
+
+---
+
+### 6. Get All Users (Filterable)
+**Endpoint:** `GET /api/accounts/users/?role=AGENT&is_active=true`
+
+**Headers:** `Authorization: Bearer <access_token>`
+
+**Query Parameters:**
+- `role` - CUSTOMER, AGENT, SUB_AGENT, ADMIN
+- `is_active` - true, false
+
+**Response (200 OK):**
+```json
+{
+    "status": "success",
+    "count": 5,
+    "data": [
+        {
+            "id": "550e8400-e29b-41d4-a716-446655440000",
+            "username": "johndoe",
+            "email": "john@example.com",
+            "phone_number": "+1234567890",
+            "first_name": "John",
+            "last_name": "Doe",
+            "role": "AGENT",
+            "is_active": true,
+            "date_joined": "2026-07-09T10:30:00Z"
+        }
+    ]
+}
+```
+
+---
+
+### 7. Get User Detail
+**Endpoint:** `GET /api/accounts/users/{user_id}/`
+
+**Headers:** `Authorization: Bearer <access_token>`
+
+**Response (200 OK):** Same as Get Current User response
+
+**Error Response (404 Not Found):**
+```json
+{
+    "status": "error",
+    "message": "User not found."
+}
+```
+
+---
+
+### 8. Update User
+**Endpoint:** `PUT /api/accounts/users/{user_id}/update/`
+**Endpoint:** `PATCH /api/accounts/users/{user_id}/update/`
+
+**Headers:** `Authorization: Bearer <access_token>`
+
+**Request (Partial Update):**
+```json
+{
+    "first_name": "Jonathan",
+    "last_name": "Smith",
+    "phone_number": "+1987654321"
+}
+```
+
+**Response (200 OK):**
+```json
+{
+    "status": "success",
+    "message": "User updated successfully.",
+    "data": {
+        "id": "550e8400-e29b-41d4-a716-446655440000",
+        "username": "johndoe",
+        "email": "john@example.com",
+        "phone_number": "+1987654321",
+        "first_name": "Jonathan",
+        "last_name": "Smith",
+        "role": "CUSTOMER",
+        "is_active": true,
+        "date_joined": "2026-07-09T10:30:00Z"
+    }
+}
+```
+
+---
+
+### 9. Change Password
+**Endpoint:** `POST /api/accounts/user/change-password/`
+
+**Headers:** `Authorization: Bearer <access_token>`
+
+**Request:**
+```json
+{
+    "old_password": "SecurePass123",
+    "new_password": "NewSecurePass456",
+    "new_password_confirm": "NewSecurePass456"
+}
+```
+
+**Response (200 OK):**
+```json
+{
+    "status": "success",
+    "message": "Password changed successfully."
+}
+```
+
+**Error Response (400 Bad Request):**
+```json
+{
+    "status": "error",
+    "message": "Validation failed.",
+    "errors": {
+        "old_password": ["Current password is incorrect."]
+    }
+}
+```
+
+---
+
+### 10. Update User Role (Admin Only)
+**Endpoint:** `PUT /api/accounts/users/{user_id}/update-role/`
+
+**Headers:** `Authorization: Bearer <access_token>`
+
+**Request:**
+```json
+{
+    "role": "AGENT"
+}
+```
+
+**Response (200 OK):**
+```json
+{
+    "status": "success",
+    "message": "User role changed from CUSTOMER to AGENT.",
+    "data": {
+        "id": "550e8400-e29b-41d4-a716-446655440000",
+        "username": "johndoe",
+        "email": "john@example.com",
+        "phone_number": "+1234567890",
+        "first_name": "John",
+        "last_name": "Doe",
+        "role": "AGENT",
+        "is_active": true,
+        "date_joined": "2026-07-09T10:30:00Z"
+    }
+}
+```
+
+**Error Response (403 Forbidden):**
+```json
+{
+    "status": "error",
+    "message": "Only admins can update user roles."
+}
+```
+
+---
+
+## AGENT PROFILE VIEWS
+
+### 11. Get All Agent Profiles
+**Endpoint:** `GET /api/accounts/profiles/?is_active=true&role=AGENT&parent_agent={agent_id}`
+
+**Headers:** `Authorization: Bearer <access_token>`
+
+**Query Parameters:**
+- `is_active` - true, false
+- `role` - AGENT, SUB_AGENT
+- `parent_agent` - Agent user ID (for sub-agents)
+
+**Response (200 OK):**
+```json
+{
+    "status": "success",
+    "count": 3,
+    "data": [
+        {
+            "id": "770e8400-e29b-41d4-a716-446655440002",
+            "user_id": "550e8400-e29b-41d4-a716-446655440000",
+            "username": "johndoe",
+            "role": "AGENT",
+            "shop_name": "John's Tech Store",
+            "shop_description": "Selling digital products",
+            "store_url": "johns-tech-store",
+            "parent_agent": null,
+            "parent_agent_name": null,
+            "is_active": true,
+            "created_at": "2026-07-09T10:30:00Z",
+            "updated_at": "2026-07-09T10:30:00Z"
+        }
+    ]
+}
+```
+
+---
+
+### 12. Get Agent Profile Detail
+**Endpoint:** `GET /api/accounts/profiles/{profile_id}/`
+
+**Headers:** `Authorization: Bearer <access_token>`
+
+**Response (200 OK):** Same as profile item above
+
+---
+
+### 13. Update Agent Profile
+**Endpoint:** `PUT /api/accounts/profiles/{profile_id}/update/`
+**Endpoint:** `PATCH /api/accounts/profiles/{profile_id}/update/`
+
+**Headers:** `Authorization: Bearer <access_token>`
+
+**Request (Partial Update):**
+```json
+{
+    "shop_name": "Premium Tech Store",
+    "shop_description": "High-quality digital products",
+    "is_active": true
+}
+```
+
+**Response (200 OK):**
+```json
+{
+    "status": "success",
+    "message": "Profile updated successfully.",
+    "data": {
+        "id": "770e8400-e29b-41d4-a716-446655440002",
+        "user_id": "550e8400-e29b-41d4-a716-446655440000",
+        "username": "johndoe",
+        "role": "AGENT",
+        "shop_name": "Premium Tech Store",
+        "shop_description": "High-quality digital products",
+        "store_url": "premium-tech-store",
+        "parent_agent": null,
+        "parent_agent_name": null,
+        "is_active": true,
+        "created_at": "2026-07-09T10:30:00Z",
+        "updated_at": "2026-07-09T16:00:00Z"
+    }
+}
+```
+
+---
+
+## WALLET VIEWS
+
+### 14. Get Current User Wallet
+**Endpoint:** `GET /api/accounts/wallet/`
+
+**Headers:** `Authorization: Bearer <access_token>`
+
+**Response (200 OK):**
+```json
+{
+    "status": "success",
+    "data": {
+        "id": "660e8400-e29b-41d4-a716-446655440001",
+        "user_id": "550e8400-e29b-41d4-a716-446655440000",
+        "username": "johndoe",
+        "balance": "150.00",
+        "created_at": "2026-07-09T10:30:00Z",
+        "updated_at": "2026-07-09T15:20:00Z"
+    }
+}
+```
+
+---
+
+### 15. Get User Wallet (Admin Only)
+**Endpoint:** `GET /api/accounts/wallet/{user_id}/`
+
+**Headers:** `Authorization: Bearer <access_token>`
+
+**Response (200 OK):** Same as above
+
+---
+
+## TRANSACTION VIEWS
+
+### 16. Get All Transactions
+**Endpoint:** `GET /api/accounts/transactions/?type=DEPOSIT&source=UTILITIES&status=COMPLETED&start_date=2026-07-01&end_date=2026-07-31`
+
+**Headers:** `Authorization: Bearer <access_token>`
+
+**Query Parameters:**
+- `type` - DEPOSIT, WITHDRAWAL, PURCHASE, REFUND, COMMISSION, TRANSFER
+- `source` - DATASELLING, UTILITIES, WALLET, REGISTRATION
+- `status` - PENDING, COMPLETED, FAILED, CANCELLED
+- `start_date` - YYYY-MM-DD
+- `end_date` - YYYY-MM-DD
+
+**Response (200 OK):**
+```json
+{
+    "status": "success",
+    "count": 10,
+    "data": [
+        {
+            "id": "880e8400-e29b-41d4-a716-446655440003",
+            "user_id": "550e8400-e29b-41d4-a716-446655440000",
+            "username": "johndoe",
+            "amount": "50.00",
+            "transaction_type": "DEPOSIT",
+            "source": "WALLET",
+            "reference": "TXN-A1B2C3D4E5F6",
+            "description": "Wallet top-up",
+            "metadata": {},
+            "status": "COMPLETED",
+            "created_at": "2026-07-09T14:30:00Z",
+            "updated_at": "2026-07-09T14:30:00Z"
+        }
+    ]
+}
+```
+
+---
+
+### 17. Create Transaction
+**Endpoint:** `POST /api/accounts/transactions/create/`
+
+**Headers:** `Authorization: Bearer <access_token>`
+
+**Request (Customer deposits money):**
+```json
+{
+    "user": "550e8400-e29b-41d4-a716-446655440000",
+    "amount": "50.00",
+    "transaction_type": "DEPOSIT",
+    "source": "WALLET",
+    "description": "Wallet top-up via card",
+    "metadata": {
+        "payment_method": "card",
+        "card_last4": "4242"
+    }
+}
+```
+
+**Request (Purchase):**
+```json
+{
+    "user": "550e8400-e29b-41d4-a716-446655440000",
+    "amount": "25.00",
+    "transaction_type": "PURCHASE",
+    "source": "DATASELLING",
+    "description": "Data package purchase",
+    "metadata": {
+        "data_id": "990e8400-e29b-41d4-a716-446655440005",
+        "data_name": "Premium Dataset"
+    }
+}
+```
+
+**Response (201 Created):**
+```json
+{
+    "status": "success",
+    "message": "Transaction created successfully.",
+    "data": {
+        "id": "880e8400-e29b-41d4-a716-446655440003",
+        "user_id": "550e8400-e29b-41d4-a716-446655440000",
+        "username": "johndoe",
+        "amount": "50.00",
+        "transaction_type": "DEPOSIT",
+        "source": "WALLET",
+        "reference": "TXN-A1B2C3D4E5F6",
+        "description": "Wallet top-up via card",
+        "metadata": {
+            "payment_method": "card",
+            "card_last4": "4242"
+        },
+        "status": "COMPLETED",
+        "created_at": "2026-07-09T16:30:00Z",
+        "updated_at": "2026-07-09T16:30:00Z"
+    }
+}
+```
+
+**Error Response (400 Bad Request):**
+```json
+{
+    "status": "error",
+    "message": "Validation failed.",
+    "errors": {
+        "non_field_errors": ["Insufficient balance. Available: $10.00"]
+    }
+}
+```
+
+---
+
+### 18. Get Transaction Detail
+**Endpoint:** `GET /api/accounts/transactions/{transaction_id}/`
+
+**Headers:** `Authorization: Bearer <access_token>`
+
+**Response (200 OK):** Same as transaction item above
+
+---
+
+### 19. Get Wallet Transaction Summary
+**Endpoint:** `GET /api/accounts/transactions/summary/`
+
+**Headers:** `Authorization: Bearer <access_token>`
+
+**Response (200 OK):**
+```json
+{
+    "status": "success",
+    "data": {
+        "summary": {
+            "total_deposits": "500.00",
+            "total_withdrawals": "100.00",
+            "total_purchases": "250.00",
+            "total_commissions": "30.00",
+            "current_balance": "150.00"
+        },
+        "recent_transactions": [
+            {
+                "id": "880e8400-e29b-41d4-a716-446655440003",
+                "user_id": "550e8400-e29b-41d4-a716-446655440000",
+                "username": "johndoe",
+                "amount": "50.00",
+                "transaction_type": "DEPOSIT",
+                "source": "WALLET",
+                "reference": "TXN-A1B2C3D4E5F6",
+                "description": "Wallet top-up",
+                "metadata": {},
+                "status": "COMPLETED",
+                "created_at": "2026-07-09T14:30:00Z",
+                "updated_at": "2026-07-09T14:30:00Z"
+            }
+        ]
+    }
+}
+```
+
+---
+
+## DASHBOARD VIEWS
+
+### 20. Get Dashboard Stats
+**Endpoint:** `GET /api/accounts/dashboard/stats/`
+
+**Headers:** `Authorization: Bearer <access_token>`
+
+**Response (200 OK) - Admin:**
+```json
+{
+    "status": "success",
+    "data": {
+        "user": {
+            "id": "550e8400-e29b-41d4-a716-446655440000",
+            "username": "admin",
+            "role": "ADMIN"
+        },
+        "wallet_balance": "1000.00",
+        "total_transactions": 150,
+        "admin": {
+            "total_users": 50,
+            "total_agents": 10,
+            "total_sub_agents": 5,
+            "total_customers": 35,
+            "total_transactions": 150,
+            "total_revenue": "25000.00"
+        }
+    }
+}
+```
+
+**Response (200 OK) - Agent:**
+```json
+{
+    "status": "success",
+    "data": {
+        "user": {
+            "id": "550e8400-e29b-41d4-a716-446655440000",
+            "username": "agentjoe",
+            "role": "AGENT"
+        },
+        "wallet_balance": "150.00",
+        "total_transactions": 25,
+        "agent": {
+            "total_sub_agents": 3,
+            "shop_name": "Joe's Tech Store",
+            "store_url": "joes-tech-store",
+            "transactions_from_shop": 15
+        }
+    }
+}
+```
+
+**Response (200 OK) - Customer:**
+```json
+{
+    "status": "success",
+    "data": {
+        "user": {
+            "id": "550e8400-e29b-41d4-a716-446655440000",
+            "username": "customerjoe",
+            "role": "CUSTOMER"
+        },
+        "wallet_balance": "50.00",
+        "total_transactions": 10,
+        "customer": {
+            "total_purchases": 8
+        }
+    }
+}
+```
+
+---
+
+## Summary Table
+
+| # | Endpoint | Method | Auth | Description |
+|---|----------|--------|------|-------------|
+| 1 | `/auth/register/` | POST | No | Register user |
+| 2 | `/auth/login/` | POST | No | Login user |
+| 3 | `/auth/logout/` | POST | Yes | Logout user |
+| 4 | `/auth/refresh/` | POST | Yes | Refresh token |
+| 5 | `/user/me/` | GET | Yes | Get current user |
+| 6 | `/users/` | GET | Yes | List users |
+| 7 | `/users/{id}/` | GET | Yes | Get user detail |
+| 8 | `/users/{id}/update/` | PUT/PATCH | Yes | Update user |
+| 9 | `/user/change-password/` | POST | Yes | Change password |
+| 10 | `/users/{id}/update-role/` | PUT | Yes | Update role |
+| 11 | `/profiles/` | GET | Yes | List profiles |
+| 12 | `/profiles/{id}/` | GET | Yes | Get profile |
+| 13 | `/profiles/{id}/update/` | PUT/PATCH | Yes | Update profile |
+| 14 | `/wallet/` | GET | Yes | Get own wallet |
+| 15 | `/wallet/{user_id}/` | GET | Yes | Get user wallet |
+| 16 | `/transactions/` | GET | Yes | List transactions |
+| 17 | `/transactions/create/` | POST | Yes | Create transaction |
+| 18 | `/transactions/{id}/` | GET | Yes | Get transaction |
+| 19 | `/transactions/summary/` | GET | Yes | Transaction summary |
+| 20 | `/dashboard/stats/` | GET | Yes | Dashboard stats |
+
+---
+
+**The accounts app is complete.** Ready to move to the `dataselling` app whenever you are.
